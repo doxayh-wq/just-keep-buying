@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="무한매수">
+  <title>TQQQ 무한매수법</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: #0a0a0f !important;
+      background-color: #0a0a0f !important;
+      color: #e8e4d9;
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,200,50,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,200,50,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      border-bottom: 1px solid rgba(255,200,50,0.2);
+      padding: 20px 20px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .header-sub { font-size: 10px; letter-spacing: 4px; color: #ffc832; opacity: 0.7; margin-bottom: 4px; }
+    .header-title { font-size: 22px; font-weight: bold; letter-spacing: 2px; }
+    .header-title span { color: #ffc832; }
+    .header-right { text-align: right; font-size: 11px; opacity: 0.4; letter-spacing: 1px; line-height: 1.6; }
+
+    /* Content */
+    .content { padding: 20px; }
+
+    /* Input */
+    .input-group { margin-bottom: 10px; }
+    .input-label { font-size: 9px; letter-spacing: 3px; color: #ffc832; opacity: 0.5; margin-bottom: 4px; }
+    .input-field {
+      width: 100%;
+      background: rgba(255,200,50,0.04);
+      border: 1px solid rgba(255,200,50,0.15);
+      border-radius: 3px;
+      padding: 12px;
+      color: #e8e4d9;
+      font-size: 16px;
+      font-family: 'Courier New', monospace;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .input-field:focus { border-color: rgba(255,200,50,0.4); }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 2px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      margin: 12px 0;
+    }
+    .badge.up { background: rgba(255,80,80,0.1); border: 1px solid rgba(255,80,80,0.3); color: #ff5050; }
+    .badge.down { background: rgba(80,200,120,0.1); border: 1px solid rgba(80,200,120,0.3); color: #50c878; }
+    .badge.neutral { background: rgba(255,200,50,0.1); border: 1px solid rgba(255,200,50,0.3); color: #ffc832; }
+
+    /* Result card */
+    .result-card {
+      border: 1px solid rgba(255,200,50,0.25);
+      border-radius: 4px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+    }
+    .result-card.flash {
+      border-color: #ffc832;
+      background: rgba(255,200,50,0.05);
+    }
+    .result-label { font-size: 10px; letter-spacing: 3px; color: #ffc832; opacity: 0.6; margin-bottom: 8px; }
+    .result-amount {
+      font-size: 42px;
+      font-weight: bold;
+      letter-spacing: -1px;
+      color: rgba(255,200,50,0.2);
+    }
+    .result-amount.active { color: #ffc832; }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .stat-box {
+      padding: 10px;
+      background: rgba(255,200,50,0.04);
+      border: 1px solid rgba(255,200,50,0.08);
+      border-radius: 2px;
+    }
+    .stat-box.accent { border-color: rgba(255,200,50,0.2); }
+    .stat-box-label { font-size: 9px; letter-spacing: 2px; opacity: 0.4; margin-bottom: 4px; }
+    .stat-box-value { font-size: 16px; font-weight: bold; color: #e8e4d9; }
+    .stat-box.accent .stat-box-value { color: #ffc832; }
+
+    /* Progress */
+    .progress-wrap { margin-bottom: 20px; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 2px; opacity: 0.5; margin-bottom: 6px; }
+    .progress-bar-bg { height: 4px; background: rgba(255,200,50,0.1); border-radius: 2px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: #ffc832; border-radius: 2px; transition: width 0.4s ease; }
+    .progress-bar-fill.danger { background: #ff5050; }
+    .progress-warning { font-size: 10px; color: #ff5050; margin-top: 6px; letter-spacing: 1px; }
+
+    /* Buttons */
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+    .btn {
+      padding: 14px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      cursor: pointer;
+      font-family: 'Courier New', monospace;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-buy { background: rgba(255,200,50,0.15); color: rgba(255,200,50,0.4); }
+    .btn-buy.active { background: #ffc832; color: #0a0a0f; }
+    .btn-reset { background: transparent; color: rgba(255,80,80,0.6); border: 1px solid rgba(255,80,80,0.2) !important; border-radius: 3px; }
+
+    /* 누적 투자 카드 */
+    .total-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .total-box {
+      padding: 10px;
+      background: rgba(255,200,50,0.04);
+      border: 1px solid rgba(255,200,50,0.1);
+      border-radius: 2px;
+      text-align: center;
+    }
+    .total-box-label { font-size: 8px; letter-spacing: 2px; opacity: 0.4; margin-bottom: 4px; }
+    .total-box-value { font-size: 14px; font-weight: bold; color: #ffc832; }
+    .total-box-value.profit { color: #50c878; }
+    .total-box-value.loss { color: #ff5050; }
+
+    /* History */
+    .history-label { font-size: 10px; letter-spacing: 3px; color: #ffc832; opacity: 0.5; margin-bottom: 10px; }
+    .history-list { display: flex; flex-direction: column; gap: 6px; }
+    .history-item {
+      padding: 10px;
+      background: rgba(255,200,50,0.03);
+      border: 1px solid rgba(255,200,50,0.08);
+      border-radius: 2px;
+      font-size: 11px;
+    }
+    .history-item-top {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .history-item-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,200,50,0.06);
+    }
+    .history-item-bottom span { font-size: 10px; opacity: 0.5; }
+    .history-item-bottom .val { opacity: 1; font-weight: bold; }
+    .history-item .num { color: #ffc832; opacity: 0.5; }
+    .history-item .date { opacity: 0.5; }
+    .history-item .amt { color: #ffc832; text-align: right; }
+    .history-item .profit-val { color: #50c878; text-align: right; }
+    .history-item .loss-val { color: #ff5050; text-align: right; }
+
+    /* Sell warning box */
+    .sell-box {
+      margin-bottom: 16px;
+      padding: 14px;
+      background: rgba(255,80,80,0.07);
+      border: 1px solid rgba(255,80,80,0.3);
+      border-radius: 4px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #ff8080;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <!-- Header -->
+    <div class="header">
+      <div>
+        <div class="header-sub">INFINITE BUY SYSTEM</div>
+        <div class="header-title">TQQQ<span>_</span>CALC</div>
+      </div>
+      <div class="header-right">
+        <div id="used-display">0/40 USED</div>
+        <div id="remain-display">40 LEFT</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Inputs -->
+      <div class="input-group">
+        <div class="input-label">SEED ($)</div>
+        <input class="input-field" id="seed" type="number" inputmode="decimal" placeholder="예: 200" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">AVG COST ($) · 현재 평단가</div>
+        <input class="input-field" id="avg" type="number" inputmode="decimal" placeholder="예: 65.00" oninput="calc()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">TODAY PRICE ($) · 오늘 현재가</div>
+        <input class="input-field" id="price" type="number" inputmode="decimal" placeholder="예: 60.00" oninput="calc()">
+      </div>
+
+      <!-- Badge -->
+      <div id="badge" style="display:none"></div>
+
+      <!-- Result Card -->
+      <div class="result-card" id="result-card">
+        <div class="result-label">TODAY BUY AMOUNT</div>
+        <div class="result-amount" id="today-amount">$—</div>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-box-label">BASE / SPLIT</div>
+            <div class="stat-box-value" id="base-amount">—</div>
+          </div>
+          <div class="stat-box accent">
+            <div class="stat-box-label">TARGET (+10%)</div>
+            <div class="stat-box-value" id="target-price">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 누적 투자 현황 -->
+      <div class="total-card" id="total-card" style="display:none">
+        <div class="total-box">
+          <div class="total-box-label">투자금</div>
+          <div class="total-box-value" id="total-invested">—</div>
+        </div>
+        <div class="total-box">
+          <div class="total-box-label">평가금</div>
+          <div class="total-box-value" id="total-eval">—</div>
+        </div>
+        <div class="total-box">
+          <div class="total-box-label">수익률</div>
+          <div class="total-box-value" id="total-pnl">—</div>
+        </div>
+      </div>
+
+      <!-- Sell warning -->
+      <div class="sell-box" id="sell-box" style="display:none"></div>
+
+      <!-- Progress -->
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span>PROGRESS</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-warning" id="progress-warning"></div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="btn-grid">
+        <button class="btn btn-buy" id="buy-btn" onclick="recordBuy()">✓ 매수 기록</button>
+        <button class="btn btn-reset" onclick="resetAll()">↺ 리셋</button>
+      </div>
+
+      <!-- History -->
+      <div id="history-wrap" style="display:none">
+        <div class="history-label">BUY HISTORY</div>
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SPLITS = 40;
+    const TARGET_PCT = 0.10;
+
+    let usedCount = 0;
+    let history = [];
+    let lastTodayAmount = 0;
+    let totalInvested = 0;
+    let totalShares = 0;
+
+    function fmt(n) {
+      return '$' + Number(n).toFixed(2);
+    }
+
+    function fmtPct(n) {
+      return (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+    }
+
+    function today() {
+      return new Date().toLocaleDateString('ko-KR');
+    }
+
+    function calc() {
+      const seed = parseFloat(document.getElementById('seed').value) || 0;
+      const avg = parseFloat(document.getElementById('avg').value) || 0;
+      const cur = parseFloat(document.getElementById('price').value) || 0;
+
+      const base = seed > 0 ? seed / SPLITS : 0;
+      const todayAmt = (avg > 0 && cur > 0) ? base * (avg / cur) : 0;
+      const target = avg > 0 ? avg * (1 + TARGET_PCT) : 0;
+      const diff = (avg > 0 && cur > 0) ? ((cur - avg) / avg) * 100 : null;
+
+      lastTodayAmount = todayAmt;
+
+      // Badge
+      const badge = document.getElementById('badge');
+      if (diff !== null) {
+        badge.style.display = 'inline-block';
+        const isUp = diff >= 0;
+        badge.className = 'badge ' + (isUp ? 'up' : 'down');
+        badge.textContent = (isUp ? '▲' : '▼') + ' 평단 대비 ' + Math.abs(diff).toFixed(2) + '%';
+      } else {
+        badge.style.display = 'none';
+      }
+
+      // Result
+      const amtEl = document.getElementById('today-amount');
+      amtEl.textContent = todayAmt ? fmt(todayAmt) : '$—';
+      amtEl.className = 'result-amount' + (todayAmt ? ' active' : '');
+
+      document.getElementById('base-amount').textContent = base ? fmt(base) : '—';
+      document.getElementById('target-price').textContent = target ? fmt(target) : '—';
+
+      // 익절 도달 여부
+      const sellBox = document.getElementById('sell-box');
+      if (cur > 0 && avg > 0 && cur >= target && avg > 0) {
+        sellBox.style.display = 'block';
+        sellBox.innerHTML = '🎯 목표가 도달! (+10%)<br>전량 매도 후 새 사이클 시작';
+      } else {
+        sellBox.style.display = 'none';
+      }
+
+      // 누적 평가금 업데이트
+      updateTotalCard(cur);
+
+      // Buy button
+      const buyBtn = document.getElementById('buy-btn');
+      if (todayAmt > 0) {
+        buyBtn.classList.add('active');
+      } else {
+        buyBtn.classList.remove('active');
+      }
+
+      updateProgress();
+    }
+
+    function updateTotalCard(cur) {
+      if (totalInvested === 0) { document.getElementById('total-card').style.display = 'none'; return; }
+      document.getElementById('total-card').style.display = 'grid';
+      const evalAmt = totalShares * cur;
+      const pnl = ((evalAmt - totalInvested) / totalInvested) * 100;
+      document.getElementById('total-invested').textContent = fmt(totalInvested);
+      document.getElementById('total-eval').textContent = fmt(evalAmt);
+      const pnlEl = document.getElementById('total-pnl');
+      pnlEl.textContent = fmtPct(pnl);
+      pnlEl.className = 'total-box-value ' + (pnl >= 0 ? 'profit' : 'loss');
+    }
+
+    function updateProgress() {
+      const pct = (usedCount / SPLITS) * 100;
+      const fill = document.getElementById('progress-fill');
+      fill.style.width = pct + '%';
+      fill.className = 'progress-bar-fill' + (pct > 80 ? ' danger' : '');
+      document.getElementById('progress-pct').textContent = pct.toFixed(0) + '%';
+      document.getElementById('used-display').textContent = usedCount + '/40 USED';
+      document.getElementById('remain-display').textContent = (SPLITS - usedCount) + ' LEFT';
+
+      const warn = document.getElementById('progress-warning');
+      const remain = SPLITS - usedCount;
+      if (usedCount >= SPLITS) {
+        warn.textContent = '⚠ 40회 소진 — 보유량 1/4 매도 후 재시작';
+      } else if (remain <= 5) {
+        warn.textContent = '⚠ ' + remain + '회 남음 — 1/4 매도 준비';
+      } else {
+        warn.textContent = '';
+      }
+    }
+
+    function recordBuy() {
+      if (!lastTodayAmount) return;
+      const cur = parseFloat(document.getElementById('price').value) || 0;
+      if (!cur) return;
+
+      const sharesAdded = lastTodayAmount / cur;
+      totalInvested += lastTodayAmount;
+      totalShares += sharesAdded;
+      const avgCost = totalInvested / totalShares;
+      const evalAmt = totalShares * cur;
+      const pnl = ((evalAmt - totalInvested) / totalInvested) * 100;
+
+      usedCount++;
+      const entry = {
+        day: usedCount,
+        date: today(),
+        price: cur,
+        amount: lastTodayAmount,
+        shares: sharesAdded,
+        totalShares: totalShares,
+        totalInvested: totalInvested,
+        avgCost: avgCost,
+        evalAmt: evalAmt,
+        pnl: pnl,
+      };
+      history.unshift(entry);
+
+      // Flash
+      const card = document.getElementById('result-card');
+      card.classList.add('flash');
+      setTimeout(() => card.classList.remove('flash'), 600);
+
+      updateTotalCard(cur);
+      renderHistory();
+      updateProgress();
+    }
+
+    function renderHistory() {
+      const wrap = document.getElementById('history-wrap');
+      const list = document.getElementById('history-list');
+      if (history.length === 0) { wrap.style.display = 'none'; return; }
+      wrap.style.display = 'block';
+      list.innerHTML = history.slice(0, 20).map((h, i) => `
+        <div class="history-item" style="opacity:${i === 0 ? 1 : Math.max(0.4, 1 - i * 0.05)}">
+          <div class="history-item-top">
+            <span class="num">#${h.day}</span>
+            <span class="date">${h.date}</span>
+            <span>${fmt(h.price)}</span>
+            <span class="amt">${fmt(h.amount)}</span>
+          </div>
+          <div class="history-item-bottom">
+            <span>평단 <span class="val">${fmt(h.avgCost)}</span></span>
+            <span>누적 <span class="val">${fmt(h.totalInvested)}</span></span>
+            <span class="${h.pnl >= 0 ? 'profit-val' : 'loss-val'}">${fmtPct(h.pnl)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetAll() {
+      if (!confirm('정말 리셋할까요? 기록이 모두 삭제됩니다.')) return;
+      usedCount = 0;
+      history = [];
+      lastTodayAmount = 0;
+      totalInvested = 0;
+      totalShares = 0;
+      document.getElementById('seed').value = '';
+      document.getElementById('avg').value = '';
+      document.getElementById('price').value = '';
+      document.getElementById('badge').style.display = 'none';
+      document.getElementById('sell-box').style.display = 'none';
+      document.getElementById('total-card').style.display = 'none';
+      document.getElementById('today-amount').textContent = '$—';
+      document.getElementById('today-amount').className = 'result-amount';
+      document.getElementById('base-amount').textContent = '—';
+      document.getElementById('target-price').textContent = '—';
+      document.getElementById('buy-btn').classList.remove('active');
+      renderHistory();
+      updateProgress();
+    }
+  </script>
+</body>
+</html>
